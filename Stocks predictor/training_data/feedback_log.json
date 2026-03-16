@@ -1,0 +1,153 @@
+[
+    {
+        "id": "3c9bd695",
+        "timestamp": "2026-01-06 22:14:19.946276",
+        "rating": "correct",
+        "signal": "BEARISH",
+        "reasoning": "The price action has experienced a massive distribution phase, rejecting the high near 94,250 and initiating a violent sell-off. The market structure has decisively shifted bearish (CHoCH). Although the current level (92,590) presents an immediate demand zone, the overwhelming momentum favors continuation. We initiate a short position upon confirmation of the breakdown below the current support, targeting the next significant psychological level around 91,750.",
+        "image_path": "training_data\\images\\3c9bd695_correct.png"
+    },
+    {
+        "id": "74fa8868",
+        "timestamp": "2026-01-06 22:17:56.654114",
+        "rating": "correct",
+        "signal": "BEARISH",
+        "reasoning": "The market experienced a strong impulsive move down following a failure to sustain the high above 94,000. Shorting the anticipated retest of the immediate breakdown area (~92,566) to capitalize on downward momentum towards the next major support level.",
+        "image_path": "training_data\\images\\74fa8868_correct.png"
+    },
+    {
+        "id": "cf87ffcc",
+        "timestamp": "2026-01-06 22:51:29.196411",
+        "rating": "incorrect",
+        "error_reason": "",
+        "signal": "BULLISH",
+        "reasoning": "Extreme sell-off found strong support near 92,400 (prior low) evidenced by large lower wicks in the last two 5m candles. Anticipating a short-term counter-trend bounce/reversion back to the 93,200 breakdown zone.",
+        "image_path": "training_data\\images\\cf87ffcc_incorrect.png"
+    },
+    {
+        "id": "83701004",
+        "timestamp": "2026-01-06 23:11:44.568933",
+        "rating": "correct",
+        "error_reason": "",
+        "signal": "BEARISH",
+        "reasoning": "Sharp impulsive move down broke strong structural support (93,317). Current price action is a minor consolidation (Bear Flag) at the lows, indicating a high likelihood of bearish continuation to clear liquidity below 92,200 and test the 92,000 psychological level.",
+        "image_path": "training_data\\images\\83701004_correct.png"
+    },
+    {
+        "id": "acc64b98",
+        "timestamp": "2026-01-07 18:57:27.114753",
+        "rating": "incorrect",
+        "error_reason": "",
+        "signal": "BEARISH",
+        "reasoning": "The market is in a sharp decline, characterized by clear lower lows and lower highs since the major peak. The attempted rally between 12:00 and 15:00 failed (acting as a bear flag), and the subsequent strong downward impulse has broken recent structural support, indicating strong seller control and continuation of the bearish trend.",
+        "image_path": "training_data\\images\\acc64b98_incorrect.png"
+    },
+    {
+        "id": "b3b2b07b",
+        "timestamp": "2026-01-07 19:08:20.272121",
+        "rating": "incorrect",
+        "error_reason": "",
+        "signal": "WAIT",
+        "reasoning": "The market is reacting sharply off a key structural low (4,430 area) following strong bearish momentum. Price needs to confirm either a continuation break below 4,430 or a structural reversal above 4,450 before initiating a high-probability trade.",
+        "image_path": "training_data\\images\\b3b2b07b_incorrect.png"
+    },
+    {
+        "id": "148e5574",
+        "timestamp": "2026-01-07 19:12:26.437101",
+        "rating": "incorrect",
+        "error_reason": "",
+        "signal": "WAIT",
+        "reasoning": "The market experienced a significant bearish move throughout the session. Price action is currently consolidating and showing immediate short-term bullish rejection from the lows (around 4,428.000). This short-term bounce is likely a correction (pullback) within the larger bearish trend. Institutional execution requires waiting for a clear break of structure (for reversal) or rejection at a higher supply zone (for trend continuation). The current zone is too ambiguous.",
+        "image_path": "training_data\\images\\148e5574_incorrect.png"
+    },
+    {
+        "id": "7b0b4e0b",
+        "timestamp": "2026-01-07 19:33:59.429306",
+        "rating": "correct",
+        "error_reason": null,
+        "signal": "BEARISH",
+        "reasoning": "The chart shows a significant impulse drop from 92,900 to 91,650. The subsequent price action is a shallow, consolidating relief rally (Bear Flag structure) which is currently showing rejection at the 92,100 resistance level. Initiating a short entry targeting a continuation of the downward trend.",
+        "image_path": "training_data\\images\\7b0b4e0b_correct.png"
+    },
+    {
+        "id": "b1c3415e",
+        "timestamp": "2026-01-07 19:40:48.202686",
+        "rating": "correct",
+        "error_reason": null,
+        "signal": "BEARISH",
+        "reasoning": "The recent recovery rally (15:00-19:00) failed to sustain momentum, hitting resistance around 92,200. The subsequent candle has sharply broken the immediate support structure (91,800 area), indicating a strong bearish continuation and validation of a potential bull trap. Targeting the prior swing low.",
+        "image_path": "training_data\\images\\b1c3415e_correct.png"
+    },
+    {
+        "id": "b2121547",
+        "timestamp": "2026-01-08 18:55:17.449572",
+        "rating": "incorrect",
+        "error_reason": "SL Hit",
+        "signal": "BEARISH",
+        "reasoning": "Price established a strong impulsive move down and is now consolidating at the lows, actively pressing the critical support level near 89,662. The pattern resembles a Bear Flag, indicating probable continuation down upon breakdown.",
+        "image_path": "training_data\\images\\b2121547_incorrect.png"
+    },
+    {
+        "id": "08c85ef8",
+        "timestamp": "2026-01-08 18:57:37.458844",
+        "rating": "correct",
+        "error_reason": null,
+        "signal": "WAIT",
+        "reasoning": "Price action is highly volatile and currently trading in the middle of the recent range (4,410 to 4,450). Despite strong recent bullish momentum (18:00 bounce), immediate resistance at 4,440 is untested. Waiting for a decisive break above 4,440 for confirmation of reversal or a drop below 4,420 for bearish continuation.",
+        "image_path": "training_data\\images\\08c85ef8_correct.png"
+    },
+    {
+        "id": "90fe1ffe",
+        "timestamp": "2026-01-08 18:57:40.927984",
+        "rating": "correct",
+        "error_reason": null,
+        "signal": "WAIT",
+        "reasoning": "Price is testing the low boundary of the recent range (89,600 - 90,600). The current descending consolidation requires a clear impulsive break (downwards) or a strong structure shift (upwards) before initiating a trade.",
+        "image_path": "training_data\\images\\90fe1ffe_correct.png"
+    },
+    {
+        "id": "37a5e6f1",
+        "timestamp": "2026-01-08 21:14:03.703780",
+        "rating": "incorrect",
+        "error_reason": "Market Choppy",
+        "signal": "BULLISH",
+        "reasoning": "Price consolidated horizontally around 89,662 before executing a decisive liquidity sweep below this demand zone. The subsequent impulsive rally indicates a strong structural shift and institutional accumulation following the stop hunt.",
+        "image_path": "training_data\\images\\37a5e6f1_incorrect.png"
+    },
+    {
+        "id": "8e7003d0",
+        "timestamp": "2026-01-09 18:21:28.811122",
+        "rating": "correct",
+        "error_reason": null,
+        "signal": "WAIT",
+        "reasoning": "Price is consolidating strictly within a defined horizontal channel (approximately 4,460.977 support to 4,478.065 resistance). The current price sits near the midpoint following a sharp rejection from the upper boundary. Institutional policy dictates waiting for a clear range boundary test or a definitive breakout/breakdown to establish a favorable risk/reward ratio.",
+        "image_path": "training_data\\images\\8e7003d0_correct.png"
+    },
+    {
+        "id": "34f6bc50",
+        "timestamp": "2026-01-09 19:21:46.221657",
+        "rating": "incorrect",
+        "error_reason": "Reversed Early",
+        "signal": "BULLISH",
+        "reasoning": "Decisive impulse breakout following a swift V-shaped recovery and liquidity sweep below the key range support (4460). Market structure favors higher prices and rapid expansion after the consolidation phase. Entry assumes slight continuation from the current aggressive candle.",
+        "image_path": "training_data\\images\\34f6bc50_incorrect.png"
+    },
+    {
+        "id": "3f08bb3d",
+        "timestamp": "2026-01-09 19:41:16.152982",
+        "rating": "correct",
+        "error_reason": null,
+        "signal": "BULLISH",
+        "reasoning": "Price broke out strongly above the defined horizontal resistance (4,478.636) after a period of consolidation. We anticipate a successful retest of this level, turning it into support, before continuation higher.",
+        "image_path": "training_data\\images\\3f08bb3d_correct.png"
+    },
+    {
+        "id": "50345c59",
+        "timestamp": "2026-01-14 20:27:26.235750",
+        "rating": "incorrect",
+        "error_reason": "SL Hit",
+        "signal": "BULLISH",
+        "reasoning": "Extreme short-term bullish momentum following a sharp deep wick/shakeout (demand zone near 94,300). The price action is characterized by high velocity and aggressively targeting the next major psychological level and liquidity above 97,000.",
+        "image_path": "training_data\\images\\50345c59_incorrect.png"
+    }
+]

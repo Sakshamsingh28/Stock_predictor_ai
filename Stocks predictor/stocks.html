@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>MarketAI Pro Terminal</title>
+    <style>
+        /* --- 1. PREMIUM DARK THEME & GRADIENT --- */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif; /* Cleaner, modern font */
+            background: linear-gradient(135deg, #050505 0%, #1a0b2e 50%, #001233 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #e0e0e0;
+            overflow-y: auto; /* Allow scrolling if results are long */
+        }
+
+        /* --- 2. GLASSMORPHISM CONTAINER --- */
+        .main-container {
+            width: 800px; /* Wider for pro look */
+            background: rgba(15, 15, 20, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            margin: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        /* Title Styling */
+        h1 {
+            font-weight: 200;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            letter-spacing: 4px;
+            background: linear-gradient(90deg, #fff, #a29bfe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle {
+            font-size: 0.9rem;
+            color: #888;
+            margin-bottom: 30px;
+        }
+
+        /* --- 3. PASTE / UPLOAD AREA --- */
+        .upload-zone {
+            border: 2px dashed rgba(100, 100, 255, 0.2);
+            border-radius: 16px;
+            padding: 50px;
+            transition: all 0.3s ease;
+            position: relative;
+            background: rgba(255, 255, 255, 0.02);
+            overflow: hidden;
+        }
+
+        /* Hover Glow Effect */
+        .upload-zone:hover, .upload-zone.active {
+            border-color: #6c5ce7;
+            box-shadow: 0 0 30px rgba(108, 92, 231, 0.2);
+            background: rgba(108, 92, 231, 0.05);
+        }
+
+        .upload-text {
+            font-size: 1.2rem;
+            color: #a29bfe;
+        }
+
+        /* Image Preview */
+        #preview-img {
+            max-width: 100%;
+            border-radius: 10px;
+            display: none;
+            margin-top: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* --- 4. ANALYZE BUTTON --- */
+        .analyze-btn {
+            margin-top: 30px;
+            padding: 15px 50px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(90deg, #6c5ce7, #0984e3);
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(108, 92, 231, 0.3);
+            opacity: 0.5;
+            pointer-events: none; /* Disabled until image exists */
+        }
+
+        .analyze-btn.ready {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(108, 92, 231, 0.5);
+        }
+
+        /* --- 5. RESULTS GRID (3 SECTIONS) --- */
+        .results-container {
+            display: none; /* Hidden initially */
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 40px;
+            text-align: left;
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 20px;
+            transition: 0.3s;
+        }
+        
+        .result-card:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(108, 92, 231, 0.3);
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+
+        .card-header {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #0984e3;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        /* Trade Numbers */
+        .trade-stat {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-family: monospace;
+            font-size: 1.1rem;
+        }
+        .sl { color: #ff7675; }
+        .tp { color: #55efc4; }
+        .entry { color: #74b9ff; }
+
+        /* Loading Spinner */
+        .loader {
+            display: none;
+            margin: 20px auto;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #6c5ce7;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+        <h1>MARKET <span style="color:#6c5ce7">AI</span> PRO</h1>
+        <div class="subtitle">Next-Gen Technical Analysis & SMC Detection</div>
+
+        <div class="upload-zone" id="pasteArea">
+            <div class="upload-text" id="uploadText">
+                CTRL + V to Paste Chart<br>
+                <span style="font-size:0.8rem; color:#666;">or click to browse</span>
+            </div>
+            <img id="preview-img" src="" alt="Chart Preview">
+            <input type="file" id="fileInput" hidden accept="image/*">
+        </div>
+
+        <button class="analyze-btn" id="analyzeBtn" onclick="runAnalysis()">INITIATE ANALYSIS</button>
+        <div class="loader" id="loader"></div>
+
+        <div class="results-container" id="results">
+            
+            <div class="result-card full-width">
+                <div class="card-header">👁️ Visual Analysis</div>
+                <p style="font-size: 0.9rem; color: #ccc;">
+                    AI has detected a <strong>Bullish Engulfing Candle</strong> at the 
+                    <span style="color:#0984e3">0.618 Fibonacci level</span>. 
+                    <br><br>
+                    <em>(In the real app, this image would have arrows drawn on it by the AI)</em>
+                </p>
+            </div>
+
+            <div class="result-card">
+                <div class="card-header">🚀 Trade Setup</div>
+                <div class="trade-stat">
+                    <span>DIRECTION:</span> <span style="color:#55efc4">LONG 🟢</span>
+                </div>
+                <div class="trade-stat">
+                    <span>ENTRY:</span> <span class="entry">$42,150</span>
+                </div>
+                <div class="trade-stat">
+                    <span>STOP LOSS:</span> <span class="sl">$41,800</span>
+                </div>
+                <div class="trade-stat">
+                    <span>TAKE PROFIT:</span> <span class="tp">$43,500</span>
+                </div>
+                <div class="trade-stat">
+                    <span>RISK/REWARD:</span> <span>1 : 3.5</span>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <div class="card-header">🏦 Smart Money / SMC</div>
+                <ul style="padding-left: 20px; font-size: 0.9rem; color:#bbb; line-height: 1.6;">
+                    <li><strong>Liquidity Sweep:</strong> Sell-side liquidity taken below previous low.</li>
+                    <li><strong>Order Block:</strong> Price tapped into 4H Bullish Order Block.</li>
+                    <li><strong>Imbalance (FVG):</strong> Valid Fair Value Gap above entry.</li>
+                </ul>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const pasteArea = document.getElementById('pasteArea');
+        const fileInput = document.getElementById('fileInput');
+        const previewImg = document.getElementById('preview-img');
+        const uploadText = document.getElementById('uploadText');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const results = document.getElementById('results');
+        const loader = document.getElementById('loader');
+
+        // --- 1. HANDLE PASTE (CTRL+V) ---
+        document.addEventListener('paste', function(event) {
+            const items = event.clipboardData.items;
+            for (let i = 0; i < items.length; i++) {
+                if (items[i].type.indexOf('image') !== -1) {
+                    const blob = items[i].getAsFile();
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        showPreview(event.target.result);
+                    };
+                    reader.readAsDataURL(blob);
+                }
+            }
+        });
+
+        // --- 2. HANDLE CLICK UPLOAD ---
+        pasteArea.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (e) => showPreview(e.target.result);
+                reader.readAsDataURL(this.files[0]);
+            }
+        });
+
+        function showPreview(src) {
+            previewImg.src = src;
+            previewImg.style.display = 'block';
+            uploadText.style.display = 'none';
+            analyzeBtn.classList.add('ready');
+            pasteArea.classList.add('active'); // Add glow
+        }
+
+        // --- 3. SIMULATE ANALYSIS ---
+        function runAnalysis() {
+            results.style.display = 'none';
+            loader.style.display = 'block';
+            analyzeBtn.innerHTML = "ANALYZING...";
+            
+            // Fake delay for AI processing
+            setTimeout(() => {
+                loader.style.display = 'none';
+                analyzeBtn.innerHTML = "ANALYSIS COMPLETE";
+                results.style.display = 'grid'; // Show the 3 sections
+                
+                // Scroll to results
+                results.scrollIntoView({ behavior: 'smooth' });
+            }, 2500);
+        }
+    </script>
+
+</body>
+</html>

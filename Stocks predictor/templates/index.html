@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liquid Market AI</title>
+    <style>
+        /* --- CORE VARIABLES --- */
+        :root {
+            --bg-dark: #0b0d12;
+            --neon-green: #26a89b;
+            --neon-red: #f15450;
+            --neon-amber: #ffb400;
+            --text-main: #ffffff;  
+            --text-muted: #b0b0b0; 
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: var(--text-main);
+            margin: 0; min-height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            overflow-x: hidden;
+        }
+
+        /* --- AMBIENT BLOBS --- */
+        .ambient-light { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; }
+        .blob { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.3; transition: transform 0.1s linear; }
+        .blob-green { width: 400px; height: 400px; background: var(--neon-green); top: 10%; right: 10%; }
+        .blob-red { width: 500px; height: 500px; background: var(--neon-red); bottom: -10%; left: -10%; }
+
+        /* --- LOADER --- */
+        .loader-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(11, 13, 18, 0.85); backdrop-filter: blur(10px);
+            z-index: 100; display: flex; justify-content: center; align-items: center;
+            flex-direction: column; border-radius: inherit;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+        }
+        .loader-overlay.active { opacity: 1; pointer-events: all; }
+
+        .loading { display: flex; position: relative; }
+        .loading-sm { transform: scale(0.6); }
+
+        .bar { border-radius: 10px; width: 5px; background: #fff; margin: 5px; position: relative; display: flex; justify-content: center; align-items: center; animation: loading .5s backwards; }
+        .delta { width: 1px; background: inherit; position: relative; }
+
+        .bar:nth-child(1) { height: 10px; top: 20px; background: #f15450; transform-origin: top; animation-delay: 0s; } .bar:nth-child(1) .delta { height: 10px; top: 10px; }
+        .bar:nth-child(2) { height: 30px; top: 0px; background: #26a89b; transform-origin: bottom; animation-delay: 0.1s; } .bar:nth-child(2) .delta { height: 20px; top: -20px; }
+        .bar:nth-child(3) { height: 20px; top: -20px; background: #26a89b; transform-origin: bottom; animation-delay: 0.2s; } .bar:nth-child(3) .delta { height: 10px; top: -10px; }
+        .bar:nth-child(4) { height: 13px; top: -20px; background: #f15450; transform-origin: top; animation-delay: 0.3s; } .bar:nth-child(4) .delta { height: 10px; top: 10px; }
+        .bar:nth-child(5) { height: 27px; top: -33px; background: #26a89b; transform-origin: bottom; animation-delay: 0.4s; } .bar:nth-child(5) .delta { height: 40px; top: -10px; }
+        .bar:nth-child(6) { height: 38px; top: -33px; background: #f15450; transform-origin: top; animation-delay: 0.5s; } .bar:nth-child(6) .delta { height: 40px; top: 20px; }
+        .bar:nth-child(7) { height: 60px; top: -54px; background: #26a89b; transform-origin: bottom; animation-delay: 0.6s; } .bar:nth-child(7) .delta { height: 70px; top: -40px; }
+        @keyframes loading { 0% { transform: scaleY(0); } 100% { transform: scaleY(1); } }
+
+        /* --- DASHBOARD GRID --- */
+        .dashboard { width: 95%; max-width: 1400px; display: grid; grid-template-columns: 350px 1fr 1fr; gap: 24px; padding: 40px 0; opacity: 0; transform: translateY(20px); transition: all 1s ease; }
+
+        .glass-card {
+            position: relative; background: rgba(20, 25, 30, 0.4);
+            backdrop-filter: blur(20px) saturate(120%); border-radius: 24px; padding: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.15); box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s ease; overflow: hidden;
+        }
+        .glass-card:hover { transform: translateY(-5px); border-top-color: rgba(255, 255, 255, 0.3); }
+
+        h2 { margin-top: 0; font-size: 1.1rem; display: flex; align-items: center; gap: 10px; color: #ffffff; }
+        h2 svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
+        
+        .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; }
+        .stat-item { background: rgba(0,0,0,0.3); padding: 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); }
+        .stat-label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+        .stat-val { font-family: monospace; font-size: 1.1rem; margin-top: 4px; font-weight: 600; color: #ffffff; }
+
+        .chart-card { grid-column: span 3; min-height: 500px; display: flex; flex-direction: column; }
+        #result-img { width: 100%; border-radius: 12px; margin-top: 15px; display: none; border: 1px solid rgba(255,255,255,0.1); }
+        
+        .upload-prompt {
+            flex-grow: 1; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            border: 2px dashed rgba(255,255,255,0.1); border-radius: 12px; margin-top: 15px; color: var(--text-muted);
+            transition: 0.3s;
+        }
+        .upload-prompt:hover { background: rgba(255,255,255,0.02); border-color: var(--neon-green); }
+
+        /* --- FEEDBACK BUTTONS --- */
+        .feedback-actions { display: flex; gap: 10px; display: none; }
+        .fb-btn {
+            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+            color: white; padding: 5px 12px; border-radius: 8px; cursor: pointer;
+            transition: 0.3s; font-size: 0.8rem; display: flex; align-items: center; gap: 5px;
+        }
+        .fb-btn:hover { background: rgba(255,255,255,0.2); }
+        .fb-btn.correct:hover { border-color: var(--neon-green); color: var(--neon-green); }
+        .fb-btn.incorrect:hover { border-color: var(--neon-red); color: var(--neon-red); }
+
+        /* --- NEW MODAL STYLES --- */
+        #error-modal {
+            display: none; /* Hidden by default */
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); backdrop-filter: blur(8px);
+            z-index: 99999; /* Super high z-index */
+            justify-content: center; align-items: center;
+        }
+        
+        .modal-content {
+            background: #151921; border: 1px solid rgba(255,255,255,0.15);
+            padding: 30px; border-radius: 20px; width: 400px; text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+        }
+
+        .reason-btn {
+            display: block; width: 100%; padding: 12px; margin-top: 10px;
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            color: #ccc; border-radius: 10px; cursor: pointer; transition: 0.2s;
+            text-align: left; padding-left: 20px; position: relative;
+        }
+        
+        .reason-btn:hover { background: rgba(255,255,255,0.1); }
+        
+        /* Selected State */
+        .reason-btn.selected {
+            background: rgba(241, 84, 80, 0.15);
+            border-color: var(--neon-red);
+            color: white;
+            font-weight: bold;
+        }
+        .reason-btn.selected::after {
+            content: '✓'; position: absolute; right: 20px;
+        }
+
+        /* Action Buttons */
+        .modal-actions {
+            display: flex; gap: 10px; margin-top: 25px;
+        }
+        .action-btn {
+            flex: 1; padding: 10px; border-radius: 8px; cursor: pointer; font-weight: bold; border: none;
+        }
+        .btn-cancel { background: #333; color: #aaa; }
+        .btn-cancel:hover { background: #444; color: white; }
+        
+        .btn-submit { background: var(--neon-red); color: white; opacity: 0.5; pointer-events: none; }
+        .btn-submit.active { opacity: 1; pointer-events: all; cursor: pointer; }
+        .btn-submit.active:hover { box-shadow: 0 0 15px rgba(241, 84, 80, 0.4); }
+
+    </style>
+</head>
+<body>
+
+    <div class="ambient-light">
+        <div class="blob blob-green" id="blob1"></div>
+        <div class="blob blob-red" id="blob2"></div>
+    </div>
+
+    <div class="loader-overlay active" id="page-loader">
+        <div class="loading"><div class="bar"><div class="delta"></div></div><div class="bar"><div class="delta"></div></div><div class="bar"><div class="delta"></div></div></div>
+        <div style="margin-top: 40px; color: var(--text-muted); font-family: monospace;">INITIALIZING LIQUID AI...</div>
+    </div>
+
+    <div id="error-modal">
+        <div class="modal-content">
+            <h3 style="color:white; margin-bottom:10px;">Help AI Learn</h3>
+            <p style="color:#888; font-size:0.9rem; margin-bottom:20px;">Select the specific mistake:</p>
+            
+            <button class="reason-btn" onclick="selectReason(this, 'SL Hit')">Stop Loss Hit</button>
+            <button class="reason-btn" onclick="selectReason(this, 'Reversed Early')">Reversed Before TP</button>
+            <button class="reason-btn" onclick="selectReason(this, 'Market Choppy')">Market was Consolidating</button>
+            <button class="reason-btn" onclick="selectReason(this, 'Bad Signal')">Signal completely wrong</button>
+            
+            <div class="modal-actions">
+                <button class="action-btn btn-cancel" onclick="closeModal()">Cancel</button>
+                <button class="action-btn btn-submit" id="btn-submit-error" onclick="confirmSubmit()">Submit Feedback</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard" id="dashboard">
+        <div class="glass-card chart-card" id="paste-zone">
+            <div class="loader-overlay" id="loader-chart">
+                <div class="loading"><div class="bar"><div class="delta"></div></div><div class="bar"><div class="delta"></div></div><div class="bar"><div class="delta"></div></div></div>
+                <div style="margin-top:20px; font-size: 0.8rem; color: var(--neon-green); font-family: monospace;">SCANNING MARKET...</div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h2><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/></svg> Market Intelligence</h2>
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <div class="feedback-actions" id="feedback-ui">
+                        <button class="fb-btn correct" onclick="sendFeedback('correct')">Correct</button>
+                        <button class="fb-btn incorrect" onclick="openErrorModal()">Wrong</button>
+                    </div>
+                    <div id="signal-container"></div>
+                </div>
+            </div>
+
+            <div class="upload-prompt" id="prompt-text"><p>Press <strong style="color:white;">CTRL + V</strong> to Paste Chart</p></div>
+            <img id="result-img" src="" alt="Annotated Chart">
+        </div>
+
+        <div class="glass-card">
+            <div class="loader-overlay" id="loader-reasoning"><div class="loading loading-sm"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div></div>
+            <h2><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> Reasoning</h2>
+            <p id="res-reasoning" style="margin-top:15px;">Awaiting input...</p>
+        </div>
+
+        <div class="glass-card">
+            <div class="loader-overlay" id="loader-setup"><div class="loading loading-sm"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div></div>
+            <h2><svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Setup</h2>
+            <div class="stat-grid">
+                <div class="stat-item"><div class="stat-label">Entry</div><div class="stat-val" id="val-entry">--</div></div>
+                <div class="stat-item"><div class="stat-label">SL</div><div class="stat-val" id="val-sl" style="color:var(--neon-red)">--</div></div>
+                <div class="stat-item"><div class="stat-label">TP</div><div class="stat-val" id="val-tp" style="color:var(--neon-green)">--</div></div>
+                <div class="stat-item"><div class="stat-label">R:R</div><div class="stat-val" id="val-rr">--</div></div>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <div class="loader-overlay" id="loader-smc"><div class="loading loading-sm"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div></div>
+            <h2><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg> Smart Money</h2>
+            <div style="margin-top:15px;">
+                <div style="margin-bottom:10px;"><span class="stat-label" style="color:#a388ee">Trap Scan</span><div id="val-trap">--</div></div>
+                <div><span class="stat-label" style="color:#a388ee">Flow</span><div id="val-flow">--</div></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const dashboard = document.getElementById('dashboard');
+        const modal = document.getElementById('error-modal');
+        const loaders = document.querySelectorAll('.loader-overlay');
+        let currentAnalysis = null;
+        let currentImage = null;
+        let selectedReasonText = null; // Stores user selection
+
+        // --- GLOBAL FUNCTIONS (Accessible from HTML) ---
+
+        // 1. Open Modal
+        window.openErrorModal = function() {
+            modal.style.display = 'flex';
+            // Reset state
+            selectedReasonText = null;
+            document.getElementById('btn-submit-error').classList.remove('active');
+            document.querySelectorAll('.reason-btn').forEach(b => b.classList.remove('selected'));
+        }
+
+        // 2. Close Modal
+        window.closeModal = function() {
+            modal.style.display = 'none';
+        }
+
+        // 3. Select Reason (Highlight logic)
+        window.selectReason = function(element, reason) {
+            // Remove highlight from others
+            document.querySelectorAll('.reason-btn').forEach(b => b.classList.remove('selected'));
+            // Highlight clicked
+            element.classList.add('selected');
+            // Store value
+            selectedReasonText = reason;
+            // Enable Submit Button
+            document.getElementById('btn-submit-error').classList.add('active');
+        }
+
+        // 4. Confirm Submit (Actual send logic)
+        window.confirmSubmit = function() {
+            if (!selectedReasonText) return; // Guard clause
+            submitFeedback('incorrect', selectedReasonText);
+            closeModal();
+        }
+
+        // 5. Send Correct Feedback (Direct)
+        window.sendFeedback = function(rating) {
+            submitFeedback(rating, null);
+        }
+
+        // --- INITIALIZATION ---
+        window.onload = () => {
+            setTimeout(() => {
+                document.getElementById('page-loader').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('page-loader').style.display = 'none';
+                    dashboard.style.opacity = '1';
+                    dashboard.style.transform = 'translateY(0)';
+                }, 500);
+            }, 1500);
+        };
+
+        // --- CORE LOGIC ---
+        async function submitFeedback(rating, reason) {
+            // Disable buttons visually
+            if (rating === 'correct') {
+                document.querySelector('.fb-btn.correct').style.opacity = '0.5';
+            }
+            
+            try {
+                await fetch('/feedback', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        rating: rating,
+                        reason: reason,
+                        analysis: currentAnalysis,
+                        image: currentImage
+                    })
+                });
+                // Success Message
+                document.getElementById('feedback-ui').innerHTML = `<span style="color:#26a89b; font-size:0.8rem; display:flex; align-items:center; gap:5px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg> 
+                    ${reason ? 'Error Logged' : 'Confirmed'}
+                </span>`;
+            } catch(e) { alert("Network Error: Could not save feedback"); }
+        }
+
+        document.addEventListener('paste', async (e) => {
+            const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+            for (let item of items) {
+                if (item.kind === 'file' && item.type.includes('image')) {
+                    const blob = item.getAsFile();
+                    const reader = new FileReader();
+                    reader.onload = async (event) => {
+                        const base64Data = event.target.result;
+                        currentImage = base64Data;
+                        
+                        loaders.forEach(l => l.classList.add('active'));
+                        document.getElementById('prompt-text').style.display = 'none';
+                        document.getElementById('feedback-ui').style.display = 'none';
+                        document.getElementById('result-img').style.display = 'none';
+                        
+                        try {
+                            const response = await fetch('/analyze', {
+                                method: 'POST',
+                                headers: {'Content-Type': 'application/json'},
+                                body: JSON.stringify({ image: base64Data })
+                            });
+                            const data = await response.json();
+                            if(data.error) { alert("Error: " + data.error); }
+                            else { 
+                                updateUI(data); 
+                                currentAnalysis = data.raw_result; 
+                                document.getElementById('feedback-ui').style.display = 'flex';
+                            }
+                        } catch (err) { alert("Server Error. Check Python Console."); }
+                        finally { loaders.forEach(l => l.classList.remove('active')); }
+                    };
+                    reader.readAsDataURL(blob);
+                }
+            }
+        });
+
+        function updateUI(data) {
+            const img = document.getElementById('result-img');
+            img.src = data.analyzed_image;
+            img.style.display = 'block';
+
+            const s = data.section_1_reasoning;
+            let col = 'var(--neon-green)';
+            if (s.signal.includes('BEARISH')) col = 'var(--neon-red)';
+            if (s.signal.includes('WAIT')) col = 'var(--neon-amber)';
+
+            document.getElementById('signal-container').innerHTML = `<span style="padding:5px 12px; border-radius:6px; font-weight:bold; font-size:0.8rem; border:1px solid ${col}; color:${col}">${s.signal}</span>`;
+            document.getElementById('res-reasoning').innerText = s.text;
+            
+            // Override Values if WAIT
+            const t = data.section_2_trade;
+            if (s.signal.includes('WAIT')) {
+                document.getElementById('val-entry').innerText = 'WAIT';
+                document.getElementById('val-sl').innerText = 'WAIT';
+                document.getElementById('val-tp').innerText = 'WAIT';
+                document.getElementById('val-rr').innerText = '-';
+            } else {
+                document.getElementById('val-entry').innerText = t.entry;
+                document.getElementById('val-sl').innerText = t.sl;
+                document.getElementById('val-tp').innerText = t.tp;
+                document.getElementById('val-rr').innerText = t.rr_ratio;
+            }
+
+            const smc = data.section_3_smc;
+            document.getElementById('val-trap').innerText = smc.liquidity;
+            document.getElementById('val-flow').innerText = smc.smart_money;
+        }
+
+        setInterval(() => {
+            document.querySelectorAll('.loading > .bar').forEach(v => {
+                v.style.animation = 'none'; v.offsetHeight; v.style.animation = null;
+            });
+        }, 4000);
+
+        document.addEventListener('mousemove', (e) => {
+            const x = (e.clientX / window.innerWidth) - 0.5;
+            const y = (e.clientY / window.innerHeight) - 0.5;
+            document.getElementById('blob1').style.transform = `translate(${x * 60}px, ${y * 60}px)`;
+            document.getElementById('blob2').style.transform = `translate(${-x * 60}px, ${-y * 60}px)`;
+        });
+    </script>
+</body>
+</html>
